@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>HH 시설 종합관리 시스템 · 안내 및 점검표</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --text: #14171c;
+      --text-muted: #5d6675;
+      --border: #e3e7ee;
+      --red: #d92d20;
+      --red-soft: rgba(217, 45, 32, 0.08);
+      --red-border: rgba(217, 45, 32, 0.25);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101216;
+        --surface: #181b21;
+        --surface-2: #21252d;
+        --text: #f3f5f8;
+        --text-muted: #9aa3b2;
+        --border: #2a2f39;
+        --red: #f05245;
+        --red-soft: rgba(240, 82, 69, 0.14);
+        --red-border: rgba(240, 82, 69, 0.32);
+        --green: #22c55e;
+        --green-soft: rgba(34, 197, 94, 0.16);
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 16px 16px 40px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .fac-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .fac-loc { font-size: 19px; font-weight: 800; }
+    .fac-meta { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .status-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+    .status-ok { background: var(--green-soft); color: var(--green); }
+    .status-issue { background: var(--red-soft); color: var(--red); }
+    h2 { font-size: 18px; font-weight: 800; margin: 0 0 12px; }
+    .steps { display: grid; gap: 10px; }
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .step-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .step-desc { font-size: 13px; color: var(--text-muted); }
+    .note { font-size: 12px; color: var(--text-muted); margin: 12px 0 0; }
+    .ledger-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+    table.ledger {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.ledger th, table.ledger td {
+      border: 1px solid var(--border);
+      padding: 6px 4px;
+      text-align: center;
+    }
+    table.ledger th { background: var(--surface-2); font-weight: 700; }
+    table.ledger td.item-col {
+      text-align: left;
+      padding: 6px 8px;
+      min-width: 150px;
+      font-weight: 600;
+    }
+    .sym-ok { color: #1d4ed8; font-weight: 800; }
+    .sym-issue { color: var(--red); font-weight: 800; }
+    .sym-na { color: var(--text-muted); }
+    .pressure-sub { display: block; font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .call-list { display: grid; gap: 10px; margin-bottom: 14px; }
+    .call-box {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .call-box.fault { background: var(--surface); border-color: var(--border); }
+    .call-label { font-size: 12px; font-weight: 700; }
+    .call-num { font-family: var(--font-mono); font-size: 19px; font-weight: 800; color: var(--red); margin-top: 2px; }
+    .call-box.fault .call-num { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .search-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .search-item:hover { background: var(--surface-2); }
+    .footer { font-size: 12px; color: var(--text-muted); text-align: center; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" id="brandBadge">🧯 HH 시설 종합관리 시스템</div>
+      <div style="font-size:12px; color:var(--text-muted);" id="updatedText"></div>
+    </div>
+
+    <div class="card" id="facCard" style="display:none;">
+      <div class="fac-badge" id="facBadge"></div>
+      <div class="fac-loc" id="facLoc"></div>
+      <div class="fac-meta" id="facMeta"></div>
+      <div id="facStatusWrap"></div>
+    </div>
+
+    <div class="card" id="ledgerCard" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <h2 style="margin:0;">📋 2026년 월간점검표</h2>
+        <button type="button" class="btn btn-ghost" id="btnSavePng" style="padding:6px 12px; font-size:12px;">점검표 사진 저장</button>
+      </div>
+      <div class="ledger-wrap" id="ledgerTableWrap"></div>
+    </div>
+
+    <div class="card" id="guideCard">
+      <h2 id="guideTitle">소화기 사용방법</h2>
+      <div class="steps" id="guideSteps"></div>
+      <p class="note" id="guideNote"></p>
+    </div>
+
+    <div class="call-list">
+      <div class="call-box fault">
+        <div>
+          <div class="call-label">시설사고 및 고장</div>
+          <div class="call-num">031-787-8000</div>
+        </div>
+        <a href="tel:031-787-8000" class="btn btn-ghost">전화 연결</a>
+      </div>
+      <div class="call-box">
+        <div>
+          <div class="call-label">화재신고</div>
+          <div class="call-num">031-787-0119</div>
+        </div>
+        <a href="tel:031-787-0119" class="btn btn-primary">전화 연결</a>
+      </div>
+    </div>
+
+    <div class="card" id="searchCard" style="display:none;">
+      <h2>🔍 다른 시설 점검표 찾기</h2>
+      <input type="search" class="search-box" id="searchInput" placeholder="시설명, 위치, 관리번호 검색 (예: 1동, SC-210)" />
+      <div id="searchResults"></div>
+    </div>
+
+    <div class="footer">
+      점검 담당자는 피클 앱에서 <strong>HH 시설 종합관리 시스템</strong>을 열어 QR을 스캔해 주세요.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CAT_META = {
+        extinguisher: { icon: "🧯", label: "소화기" },
+        hydrant: { icon: "🚒", label: "소화전" },
+        alarm_valve: { icon: "⚙️", label: "유수검지장치" },
+        gas_room: { icon: "🧪", label: "소화가스용기실" }
+      };
+
+      const GUIDE_BY_CAT = {
+        extinguisher: {
+          title: "소화기 사용방법",
+          steps: [
+            { title: "안전핀 뽑기", desc: "손잡이 위쪽의 안전핀을 힘껏 잡아당겨 뽑습니다." },
+            { title: "노즐(호스) 불쪽으로 향하기", desc: "바람을 등지고 서서 불꽃의 아래쪽(화원)을 겨눕니다." },
+            { title: "손잡이 움켜쥐고 분사", desc: "손잡이를 힘껏 꽉 쥐고 빗자루로 쓸듯이 좌우로 고르게 뿌립니다." }
+          ],
+          note: "· 압력계 바늘이 녹색(정상) 범위가 아니거나 파손·누설이 보이면 방재센터로 알려 주세요."
+        },
+        hydrant: {
+          title: "옥내소화전 사용방법",
+          steps: [
+            { title: "소화전 함 열기 및 기동버튼 누르기", desc: "함을 열고 발신기(또는 기동) 버튼을 눌러 펌프를 가동합니다." },
+            { title: "호스와 관창(노즐) 꺼내기", desc: "호스가 꼬이지 않게 불이 난 곳 근처까지 길게 폅니다." },
+            { title: "개폐밸브 열고 방수하기", desc: "관창을 두 손으로 꽉 잡은 뒤 소화전 내부 밸브를 반시계 방향으로 열어 물을 뿌립니다." }
+          ],
+          note: "· 혼자 사용하기 어려울 때는 주변에 도움을 요청하고, 전기 화재에는 물 사용을 피해 주세요."
+        },
+        alarm_valve: {
+          title: "유수검지장치(알람밸브) 안내",
+          steps: [
+            { title: "관계자 외 조작 금지", desc: "스프링클러 설비의 핵심 밸브입니다. 임의로 밸브를 닫거나 건드리지 마세요." },
+            { title: "누수 · 경보 발생 시 즉시 연락", desc: "배관 누수나 알람이 울리면 임의 조치하지 말고 바로 방재센터로 연락해 주세요." }
+          ],
+          note: "· 유수검지장치 주변에는 물건을 쌓아 두지 마세요."
+        },
+        gas_room: {
+          title: "소화가스용기실 안전 안내",
+          steps: [
+            { title: "관계자 외 출입 금지", desc: "고압 소화약제 용기가 보관된 구역입니다. 허가 없이 출입하지 마세요." },
+            { title: "방출 경보 시 즉시 대피", desc: "경보음·방출표시등이 작동하면 즉시 밖으로 대피하고 문을 닫아 주세요." }
+          ],
+          note: "· 약제 누설 의심, 이상 경보, 출입문 파손 시 즉시 방재센터로 연락해 주세요."
+        }
+      };
+
+      const CHECK_DEFS_BY_CAT = {
+        extinguisher: [
+          { key: "pin", label: "안전핀 체결" },
+          { key: "gauge", label: "압력계 정상" },
+          { key: "hose", label: "외관·호스" },
+          { key: "place", label: "비치·표지" }
+        ],
+        hydrant: [
+          { key: "h1", label: "함 주변 적치물" },
+          { key: "h2", label: "문 개폐 상태" },
+          { key: "h3", label: "함내부 청소" },
+          { key: "h4", label: "표시등(기동/위치)" },
+          { key: "h5", label: "수신기 기동" },
+          { key: "h6", label: "발신기 누름" },
+          { key: "h7", label: "호스·노즐" },
+          { key: "h8", label: "밸브 개폐" },
+          { key: "h9", label: "누수·손상" },
+          { key: "h10", label: "함 내 소화기" },
+          { key: "h11", label: "비상콘센트" }
+        ],
+        alarm_valve: [
+          { key: "a1", label: "설치실 적치물" },
+          { key: "a2", label: "내부 청소" },
+          { key: "a3", label: "1차측 압력계" },
+          { key: "a4", label: "2차측 압력계" },
+          { key: "a5", label: "배관·밸브 누수" },
+          { key: "a6", label: "밸브 개폐 상태" },
+          { key: "a7", label: "경보·발신 동작" },
+          { key: "a8", label: "전원·차단기" },
+          { key: "a9", label: "압력스위치" },
+          { key: "a10", label: "배수구 상태" },
+          { key: "a11", label: "템퍼스위치" },
+          { key: "a12", label: "표지판·조명" }
+        ],
+        gas_room: [
+          { key: "g1", label: "용기실 적치물" },
+          { key: "g2", label: "출입문 시건" },
+          { key: "g3", label: "약제 압력계" },
+          { key: "g4", label: "기동용기 압력" },
+          { key: "g5", label: "수동조작함" },
+          { key: "g6", label: "방출표시등·사이렌" },
+          { key: "g7", label: "감지기·제어반" },
+          { key: "g8", label: "환기·배관" }
+        ]
+      };
+
+      function normVal(v) {
+        if (v === true || v === "ok") return "ok";
+        if (v === false || v === "issue") return "issue";
+        if (v === "na") return "na";
+        return "";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const qId = (params.get("id") || "").trim();
+      const qCat = (params.get("cat") || "").trim();
+
+      function renderGuide(cat) {
+        const meta = CAT_META[cat] || CAT_META.extinguisher;
+        document.getElementById("brandBadge").textContent = `${meta.icon} HH 시설 종합관리 시스템`;
+        const g = GUIDE_BY_CAT[cat] || GUIDE_BY_CAT.extinguisher;
+        document.getElementById("guideTitle").textContent = g.title;
+        const stepsEl = document.getElementById("guideSteps");
+        stepsEl.textContent = "";
+        g.steps.forEach((s, i) => {
+          const div = document.createElement("div");
+          div.className = "step";
+          div.innerHTML = `<div class="num">${i + 1}</div><div><div class="step-title"></div><div class="step-desc"></div></div>`;
+          div.querySelector(".step-title").textContent = s.title;
+          div.querySelector(".step-desc").textContent = s.desc;
+          stepsEl.appendChild(div);
+        });
+        document.getElementById("guideNote").textContent = g.note;
+      }
+
+      function buildMonthMap(chk) {
+        const monthMap = {};
+        if (!chk) return monthMap;
+        const list = Array.isArray(chk.history) ? chk.history : (chk.date ? [chk] : []);
+        list.forEach((r) => {
+          if (!r || !r.date || !r.date.startsWith("2026-")) return;
+          const m = parseInt(r.date.slice(5, 7), 10);
+          if (m >= 1 && m <= 12 && !monthMap[m]) monthMap[m] = r;
+        });
+        return monthMap;
+      }
+
+      function renderLedger(ext, chk) {
+        const cat = CAT_META[ext.category] ? ext.category : "extinguisher";
+        const defs = CHECK_DEFS_BY_CAT[cat] || CHECK_DEFS_BY_CAT.extinguisher;
+        const monthMap = buildMonthMap(chk);
+
+        const tbl = document.createElement("table");
+        tbl.className = "ledger";
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        hr.innerHTML = `<th style="text-align:left;padding-left:8px;">점검항목</th>`;
+        for (let m = 1; m <= 12; m++) {
+          const th = document.createElement("th");
+          th.textContent = `${m}월`;
+          hr.appendChild(th);
+        }
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        defs.forEach((d, idx) => {
+          const tr = document.createElement("tr");
+          const tdLabel = document.createElement("td");
+          tdLabel.className = "item-col";
+          tdLabel.textContent = `${idx + 1}. ${d.label}`;
+          tr.appendChild(tdLabel);
+
+          for (let m = 1; m <= 12; m++) {
+            const td = document.createElement("td");
+            const rec = monthMap[m];
+            if (rec && rec.checks && rec.checks[d.key] !== undefined) {
+              const nv = normVal(rec.checks[d.key]);
+              if (nv === "ok") { td.textContent = "○"; td.className = "sym-ok"; }
+              else if (nv === "issue") { td.textContent = "×"; td.className = "sym-issue"; }
+              else if (nv === "na") { td.textContent = "-"; td.className = "sym-na"; }
+              if (cat === "alarm_valve" && (d.key === "a3" || d.key === "a4")) {
+                const pv = rec.checks[d.key + "_pressure"];
+                if (pv) {
+                  const sp = document.createElement("span");
+                  sp.className = "pressure-sub";
+                  sp.textContent = pv;
+                  td.appendChild(sp);
+                }
+              }
+            } else {
+              td.textContent = "";
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+
+        const trDate = document.createElement("tr");
+        trDate.innerHTML = `<td class="item-col">점검일 / 점검자</td>`;
+        for (let m = 1; m <= 12; m++) {
+          const td = document.createElement("td");
+          const rec = monthMap[m];
+          if (rec) {
+            const dStr = rec.date ? rec.date.slice(5) : "";
+            const ins = rec.inspector || "";
+            td.style.fontSize = "10px";
+            td.innerHTML = `<div></div><div style="color:var(--text-muted);"></div>`;
+            td.children[0].textContent = dStr;
+            td.children[1].textContent = ins;
+          }
+          trDate.appendChild(td);
+        }
+        tbody.appendChild(trDate);
+        tbl.appendChild(tbody);
+
+        const wrap = document.getElementById("ledgerTableWrap");
+        wrap.textContent = "";
+        wrap.appendChild(tbl);
+        document.getElementById("ledgerCard").style.display = "block";
+      }
+
+      function saveLedgerPng(ext, chk) {
+        const cat = CAT_META[ext.category] ? ext.category : "extinguisher";
+        const defs = CHECK_DEFS_BY_CAT[cat] || CHECK_DEFS_BY_CAT.extinguisher;
+        const monthMap = buildMonthMap(chk);
+        const W = 2000, H = 1350;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, W, 110);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 36px sans-serif";
+        ctx.fillText(`2026년 소방시설 월간점검표 (${ext.site === "BC" ? "B,C부지" : "A부지"})`, 48, 68);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 28px sans-serif";
+        ctx.fillText(`${CAT_META[cat].label} · ${ext.id} · ${ext.loc}`, 48, 165);
+
+        const startX = 48, startY = 200, labelW = 420, colW = (W - 96 - labelW) / 12, rowH = 68;
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(startX, startY, W - 96, rowH);
+        ctx.strokeRect(startX, startY, labelW, rowH);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText("점검항목", startX + labelW / 2, startY + 42);
+        for (let m = 1; m <= 12; m++) {
+          const x = startX + labelW + (m - 1) * colW;
+          ctx.strokeRect(x, startY, colW, rowH);
+          ctx.fillText(`${m}월`, x + colW / 2, startY + 42);
+        }
+
+        defs.forEach((d, i) => {
+          const y = startY + (i + 1) * rowH;
+          ctx.strokeRect(startX, y, labelW, rowH);
+          ctx.fillStyle = "#111827";
+          ctx.font = "21px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(`${i + 1}. ${d.label}`, startX + 16, y + 42);
+          ctx.textAlign = "center";
+          for (let m = 1; m <= 12; m++) {
+            const x = startX + labelW + (m - 1) * colW;
+            ctx.strokeRect(x, y, colW, rowH);
+            const rec = monthMap[m];
+            if (rec && rec.checks && rec.checks[d.key] !== undefined) {
+              const nv = normVal(rec.checks[d.key]);
+              ctx.font = "bold 28px sans-serif";
+              ctx.fillStyle = nv === "ok" ? "#1d4ed8" : nv === "issue" ? "#dc2626" : "#64748b";
+              ctx.fillText(nv === "ok" ? "○" : nv === "issue" ? "×" : "-", x + colW / 2, y + 44);
+            }
+          }
+        });
+
+        const fy = startY + (defs.length + 1) * rowH;
+        ctx.strokeRect(startX, fy, labelW, rowH + 14);
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 21px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("점검일 / 점검자", startX + 16, fy + 46);
+        ctx.textAlign = "center";
+        for (let m = 1; m <= 12; m++) {
+          const x = startX + labelW + (m - 1) * colW;
+          ctx.strokeRect(x, fy, colW, rowH + 14);
+          const rec = monthMap[m];
+          if (rec) {
+            ctx.fillStyle = "#334155";
+            ctx.font = "18px sans-serif";
+            ctx.fillText(rec.date ? rec.date.slice(5) : "", x + colW / 2, fy + 32);
+            ctx.fillText(rec.inspector || "", x + colW / 2, fy + 60);
+          }
+        }
+
+        const a = document.createElement("a");
+        a.href = c.toDataURL("image/png");
+        a.download = `${ext.id}_2026_월간점검표.png`;
+        a.click();
+      }
+
+      renderGuide(CAT_META[qCat] ? qCat : "extinguisher");
+
+      fetch("./data.json?t=" + Date.now())
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.updatedAt) {
+            document.getElementById("updatedText").textContent = `기준: ${data.updatedAt}`;
+          }
+          const exts = data.exts || {};
+          const chks = data.chks || {};
+          const matchedKey = qId ? Object.keys(exts).find((k) => k.toLowerCase() === qId.toLowerCase()) : null;
+
+          if (matchedKey) {
+            const ext = exts[matchedKey];
+            const chk = chks[matchedKey] || null;
+            const cat = CAT_META[ext.category] ? ext.category : "extinguisher";
+            const siteName = ext.site === "BC" ? "B,C부지" : "A부지";
+
+            document.getElementById("facBadge").textContent = `${CAT_META[cat].icon} ${siteName} · ${CAT_META[cat].label} · ${ext.id}`;
+            document.getElementById("facLoc").textContent = ext.loc;
+            const extra = ext.installYear ? `설치 ${ext.installYear}년` : (ext.mfgDate ? `제조 ${ext.mfgDate}` : "");
+            document.getElementById("facMeta").textContent = [ext.type, extra].filter(Boolean).join(" · ");
+
+            const latest = chk && Array.isArray(chk.history) && chk.history[0] ? chk.history[0] : chk;
+            if (latest && latest.date) {
+              const pill = document.createElement("span");
+              pill.className = "status-pill " + (latest.status === "issue" ? "status-issue" : "status-ok");
+              pill.textContent = `최근 점검: ${latest.date}${latest.inspector ? " · " + latest.inspector : ""} (${latest.status === "issue" ? "불량" : "양호"})`;
+              document.getElementById("facStatusWrap").appendChild(pill);
+            }
+            document.getElementById("facCard").style.display = "block";
+            renderGuide(cat);
+            renderLedger(ext, chk);
+            document.getElementById("btnSavePng").addEventListener("click", () => saveLedgerPng(ext, chk));
+          } else {
+            document.getElementById("searchCard").style.display = "block";
+            const allList = Object.values(exts);
+            function drawList(q) {
+              const box = document.getElementById("searchResults");
+              box.textContent = "";
+              const term = (q || "").trim().toLowerCase();
+              const hits = allList.filter((x) => !term || x.id.toLowerCase().includes(term) || (x.loc || "").toLowerCase().includes(term)).slice(0, 30);
+              hits.forEach((x) => {
+                const a = document.createElement("a");
+                a.className = "search-item";
+                a.href = `?id=${encodeURIComponent(x.id)}&cat=${encodeURIComponent(x.category || "extinguisher")}`;
+                a.innerHTML = `<div><div style="font-weight:700;font-size:14px;"></div><div style="font-size:12px;color:var(--text-muted);"></div></div><span style="font-size:12px;color:var(--text-muted);">보기 ›</span>`;
+                a.querySelector("div div:first-child").textContent = x.loc;
+                a.querySelector("div div:last-child").textContent = `${x.site === "BC" ? "B,C부지" : "A부지"} · ${x.id}`;
+                box.appendChild(a);
+              });
+            }
+            drawList("");
+            document.getElementById("searchInput").addEventListener("input", (e) => drawList(e.target.value));
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
